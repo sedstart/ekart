@@ -38,7 +38,7 @@ interface LoadProductsOptions {
 }
 
 export function useStorefront() {
-  const pageSize = 8;
+  const pageSize = 9;
   const [currentPage, setCurrentPage] = useAtom(currentPageAtom);
   const [auth, setAuth] = useAtom(authAtom);
   const [products, setProducts] = useAtom(productsAtom);
