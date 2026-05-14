@@ -15,7 +15,6 @@ import type {
 export const currentPageAtom = atom<PageName>("shop");
 export const authAtom = atom<AuthState>({ user: null });
 export const productsAtom = atom<Product[]>([]);
-export const selectedProductAtom = atom<Product | null>(null);
 export const cartAtom = atom<Cart>({ items: [], subtotal: 0 });
 export const ordersAtom = atom<Order[]>([]);
 export const categoryAtom = atom("all");
@@ -37,7 +36,6 @@ export const loginFormAtom = atom<LoginFormState>({ email: "", password: "" });
 currentPageAtom.debugLabel = "currentPage";
 authAtom.debugLabel = "auth";
 productsAtom.debugLabel = "products";
-selectedProductAtom.debugLabel = "selectedProduct";
 cartAtom.debugLabel = "cart";
 ordersAtom.debugLabel = "orders";
 categoryAtom.debugLabel = "category";

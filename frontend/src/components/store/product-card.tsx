@@ -8,16 +8,14 @@ import { Card, CardContent } from "../ui/card";
 interface ProductCardProps {
   product: Product;
   onAddToCart: (productId: number) => Promise<void>;
-  onSelect: (product: Product) => void;
 }
 
-export function ProductCard({ product, onAddToCart, onSelect }: ProductCardProps) {
+export function ProductCard({ product, onAddToCart }: ProductCardProps) {
   const Icon = categoryIcon(product.category);
 
   return (
     <Card
-      className="cursor-pointer transition hover:-translate-y-0.5 hover:shadow-md"
-      onClick={() => onSelect(product)}
+      className="transition hover:-translate-y-0.5 hover:shadow-md"
       role="article"
       aria-label={`${product.name} product card`}
       data-testid={`product-card-${product.id}`}

@@ -20,7 +20,6 @@ import {
   productsAtom,
   registerFormAtom,
   searchAtom,
-  selectedProductAtom,
   sortAtom,
   statusAtom,
   totalProductsAtom
@@ -42,7 +41,6 @@ export function useStorefront() {
   const [currentPage, setCurrentPage] = useAtom(currentPageAtom);
   const [auth, setAuth] = useAtom(authAtom);
   const [products, setProducts] = useAtom(productsAtom);
-  const [selectedProduct, setSelectedProduct] = useAtom(selectedProductAtom);
   const [cart, setCart] = useAtom(cartAtom);
   const [orders, setOrders] = useAtom(ordersAtom);
   const [category, setCategory] = useAtom(categoryAtom);
@@ -150,7 +148,6 @@ export function useStorefront() {
       });
       const nextProducts = data.products ?? [];
       setProducts((current) => (reset ? nextProducts : [...current, ...nextProducts]));
-      setSelectedProduct((current) => (reset ? nextProducts[0] ?? null : current ?? nextProducts[0] ?? null));
       setProductPage(data.page ?? page);
       setHasMoreProducts(Boolean(data.hasMore));
       setTotalProducts(data.total ?? nextProducts.length);
@@ -351,7 +348,6 @@ export function useStorefront() {
     products,
     registerForm,
     search,
-    selectedProduct,
     sort,
     status,
     totalProducts,
@@ -363,7 +359,6 @@ export function useStorefront() {
     setPriceRange,
     setRegisterForm,
     setSearch,
-    setSelectedProduct,
     setSort,
     applyCatalogFilters,
     applyQuickCollection,
