@@ -11,5 +11,5 @@ Recommended flow:
 
 Collection variables:
 
-- `baseUrl`: defaults to `http://localhost:8080`
+- `baseUrl`: defaults to `http://localhost:9090`
 - `productId`: defaults to `1`

@@ -23,7 +23,7 @@ go run ./cmd/seed -count 150
 go run .
 ```
 
-Backend listens on `http://localhost:8080`.
+Backend listens on `http://localhost:9090`.
 
 ## Backend hot reload with Air
 
@@ -54,7 +54,7 @@ npm run dev
 
 Frontend listens on `http://localhost:5173`.
 
-In local development, Vite now proxies `/api` and `/healthz` to the backend on `http://localhost:8080`, so the frontend can use same-origin API paths.
+In local development, Vite now proxies `/api` and `/healthz` to the backend on `http://localhost:9090`, so the frontend can use same-origin API paths.
 
 ## Run full stack with Docker Compose
 
@@ -66,8 +66,11 @@ This brings up:
 
 - `backend`: Go + Gin API with SQLite persisted in a named Docker volume
 - `nginx`: serves the built frontend and reverse proxies `/api` and `/healthz` to the backend
+- `influxdb`: stores k6 time-series metrics
+- `grafana`: comes preloaded with the bundled official k6 dashboard and the custom eKart dashboard
 
-The app is available at `http://localhost:8080`.
+The app is available at `http://localhost:9090`.
+Grafana is available at `http://localhost:9091` with `admin` / `admin`.
 
 Notes:
 

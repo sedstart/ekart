@@ -23,5 +23,47 @@ services:
       - "9090:80"
     restart: unless-stopped
 
+  influxdb:
+    image: influxdb:1.8
+    environment:
+      INFLUXDB_DB: k6
+    ports:
+      - "8086:8086"
+    volumes:
+      - influxdb_data:/var/lib/influxdb
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    depends_on:
+      - influxdb
+    ports:
+      - "9091:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards
+      - grafana_data:/var/lib/grafana
+    restart: unless-stopped
+
+  k6:
+    image: grafana/k6:0.49.0
+    profiles: ["tools"]
+    working_dir: /scripts
+    entrypoint: ["sleep", "infinity"]
+    environment:
+      BASE_URL: http://nginx
+      K6_OUT: influxdb=http://influxdb:8086/k6
+    volumes:
+      - ./k6:/scripts
+    depends_on:
+      - nginx
+      - influxdb
+
 volumes:
   backend_data:
+  influxdb_data:
+  grafana_data:
