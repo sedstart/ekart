@@ -72,6 +72,7 @@ The app is available at `http://localhost:8080`.
 Notes:
 
 - The backend container seeds the SQLite database automatically on first boot if the database file does not exist.
+- The compose stack sets a development `JWT_SECRET`; change it before using this outside local/dev environments.
 - The Nginx reverse proxy config lives in [nginx.conf](/Users/atmaramn/data/work/gh/sampleapps/ekart/nginx.conf:1).
 - The backend image definition is in [backend/Dockerfile](/Users/atmaramn/data/work/gh/sampleapps/ekart/backend/Dockerfile:1).
 - The frontend production image is in [frontend/Dockerfile](/Users/atmaramn/data/work/gh/sampleapps/ekart/frontend/Dockerfile:1).
@@ -80,7 +81,9 @@ Notes:
 
 - `POST /api/auth/register`
 - `POST /api/auth/login`
+- `POST /api/auth/logout`
 - `POST /api/auth/refresh`
+- `GET /api/auth/me`
 - `GET /api/products`
 - `GET /api/products/:id`
 - `GET /api/cart`

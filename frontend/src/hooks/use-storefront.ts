@@ -1,18 +1,31 @@
-import { useEffect, useRef, useState } from "react";
+import { useAtom } from "jotai";
+import { useEffect, useRef } from "react";
 import { api } from "../api";
 import { getCollectionStatus, getPriceRangeBounds } from "../lib/catalog";
-import type {
-  AuthState,
-  AuthView,
-  Cart,
-  LoginFormState,
-  Order,
-  PageName,
-  PriceRange,
-  Product,
-  ProductSort,
-  RegisterFormState
-} from "../types/store";
+import {
+  authAtom,
+  authLoadingAtom,
+  authViewAtom,
+  brandAtom,
+  cartAtom,
+  categoryAtom,
+  currentPageAtom,
+  hasMoreProductsAtom,
+  loadingAtom,
+  loadingMoreAtom,
+  loginFormAtom,
+  ordersAtom,
+  priceRangeAtom,
+  productPageAtom,
+  productsAtom,
+  registerFormAtom,
+  searchAtom,
+  selectedProductAtom,
+  sortAtom,
+  statusAtom,
+  totalProductsAtom
+} from "../store/storefront-atoms";
+import type { PriceRange, ProductSort } from "../types/store";
 
 interface LoadProductsOptions {
   nextSearch?: string;
@@ -26,38 +39,39 @@ interface LoadProductsOptions {
 
 export function useStorefront() {
   const pageSize = 8;
-  const [currentPage, setCurrentPage] = useState<PageName>("shop");
-  const [auth, setAuth] = useState<AuthState>({ token: "", refreshToken: "", user: null });
-  const [products, setProducts] = useState<Product[]>([]);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [cart, setCart] = useState<Cart>({ items: [], subtotal: 0 });
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [category, setCategory] = useState("all");
-  const [brand, setBrand] = useState("all");
-  const [priceRange, setPriceRange] = useState<PriceRange>("all");
-  const [sort, setSort] = useState<ProductSort>("relevance");
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("Fresh arrivals are ready to browse.");
-  const [loading, setLoading] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [productPage, setProductPage] = useState(1);
-  const [hasMoreProducts, setHasMoreProducts] = useState(false);
-  const [totalProducts, setTotalProducts] = useState(0);
-  const [authView, setAuthView] = useState<AuthView>("");
-  const [authLoading, setAuthLoading] = useState(false);
-  const [registerForm, setRegisterForm] = useState<RegisterFormState>({ name: "", email: "", password: "" });
-  const [loginForm, setLoginForm] = useState<LoginFormState>({ email: "", password: "" });
+  const [currentPage, setCurrentPage] = useAtom(currentPageAtom);
+  const [auth, setAuth] = useAtom(authAtom);
+  const [products, setProducts] = useAtom(productsAtom);
+  const [selectedProduct, setSelectedProduct] = useAtom(selectedProductAtom);
+  const [cart, setCart] = useAtom(cartAtom);
+  const [orders, setOrders] = useAtom(ordersAtom);
+  const [category, setCategory] = useAtom(categoryAtom);
+  const [brand, setBrand] = useAtom(brandAtom);
+  const [priceRange, setPriceRange] = useAtom(priceRangeAtom);
+  const [sort, setSort] = useAtom(sortAtom);
+  const [search, setSearch] = useAtom(searchAtom);
+  const [status, setStatus] = useAtom(statusAtom);
+  const [loading, setLoading] = useAtom(loadingAtom);
+  const [loadingMore, setLoadingMore] = useAtom(loadingMoreAtom);
+  const [productPage, setProductPage] = useAtom(productPageAtom);
+  const [hasMoreProducts, setHasMoreProducts] = useAtom(hasMoreProductsAtom);
+  const [totalProducts, setTotalProducts] = useAtom(totalProductsAtom);
+  const [authView, setAuthView] = useAtom(authViewAtom);
+  const [authLoading, setAuthLoading] = useAtom(authLoadingAtom);
+  const [registerForm, setRegisterForm] = useAtom(registerFormAtom);
+  const [loginForm, setLoginForm] = useAtom(loginFormAtom);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     void loadProducts({ reset: true });
+    void hydrateSession();
   }, []);
 
   useEffect(() => {
-    if (auth.token) {
-      void hydrateUserData(auth.token);
+    if (auth.user) {
+      void hydrateUserData();
     }
-  }, [auth.token]);
+  }, [auth.user]);
 
   useEffect(() => {
     if (currentPage !== "shop" || !hasMoreProducts || loading || loadingMore) {
@@ -85,9 +99,18 @@ export function useStorefront() {
     return () => observer.disconnect();
   }, [currentPage, hasMoreProducts, loading, loadingMore, productPage, search, category, brand, priceRange, sort]);
 
-  async function hydrateUserData(token: string): Promise<void> {
+  async function hydrateSession(): Promise<void> {
     try {
-      const [cartData, orderData] = await Promise.all([api.getCart(token), api.getOrders(token)]);
+      const result = await api.getSession();
+      setAuth({ user: result.user });
+    } catch {
+      setAuth({ user: null });
+    }
+  }
+
+  async function hydrateUserData(): Promise<void> {
+    try {
+      const [cartData, orderData] = await Promise.all([api.getCart(), api.getOrders()]);
       setCart({
         items: cartData.items ?? [],
         subtotal: cartData.subtotal ?? 0
@@ -207,7 +230,7 @@ export function useStorefront() {
     setAuthLoading(true);
     try {
       const result = await api.register(registerForm);
-      setAuth(result);
+      setAuth({ user: result.user });
       setStatus(`Welcome, ${result.user.name}. Your account is ready.`);
       setAuthView("");
     } catch (error) {
@@ -222,7 +245,7 @@ export function useStorefront() {
     setAuthLoading(true);
     try {
       const result = await api.login(loginForm);
-      setAuth(result);
+      setAuth({ user: result.user });
       setStatus(`Welcome back, ${result.user.name}.`);
       setAuthView("");
     } catch (error) {
@@ -233,14 +256,14 @@ export function useStorefront() {
   }
 
   async function handleAddToCart(productId: number): Promise<void> {
-    if (!auth.token) {
+    if (!auth.user) {
       setAuthView("login");
       setStatus("Sign in to save items to your cart.");
       return;
     }
 
     try {
-      const nextCart = await api.addToCart(auth.token, { productId, quantity: 1 });
+      const nextCart = await api.addToCart({ productId, quantity: 1 });
       setCart({
         items: nextCart.items ?? [],
         subtotal: nextCart.subtotal ?? 0
@@ -253,7 +276,7 @@ export function useStorefront() {
 
   async function handleRemoveFromCart(productId: number): Promise<void> {
     try {
-      const nextCart = await api.removeFromCart(auth.token, { productId, quantity: 1 });
+      const nextCart = await api.removeFromCart({ productId, quantity: 1 });
       setCart({
         items: nextCart.items ?? [],
         subtotal: nextCart.subtotal ?? 0
@@ -265,13 +288,13 @@ export function useStorefront() {
   }
 
   async function handleCheckout(): Promise<void> {
-    if (!auth.token || cart.items.length === 0) {
+    if (!auth.user || cart.items.length === 0) {
       setStatus("Add something to your cart before checkout.");
       return;
     }
 
     try {
-      const result = await api.checkout(auth.token, {
+      const result = await api.checkout({
         shippingAddress: "123 Market Street",
         paymentMethod: "card"
       });
@@ -298,12 +321,16 @@ export function useStorefront() {
     setCurrentPage("account");
   }
 
-  function handleLogout(): void {
-    setAuth({ token: "", refreshToken: "", user: null });
-    setCart({ items: [], subtotal: 0 });
-    setOrders([]);
-    setCurrentPage("shop");
-    setStatus("You’ve been logged out.");
+  async function handleLogout(): Promise<void> {
+    try {
+      await api.logout();
+    } finally {
+      setAuth({ user: null });
+      setCart({ items: [], subtotal: 0 });
+      setOrders([]);
+      setCurrentPage("shop");
+      setStatus("You’ve been logged out.");
+    }
   }
 
   return {

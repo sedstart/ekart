@@ -1,0 +1,24 @@
+meta {
+  name: Create Support Request
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/support
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Alex Carter",
+    "email": "alex@example.com",
+    "topic": "Order update",
+    "message": "Can you share the current shipping status for my recent order?"
+  }
+}

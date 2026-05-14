@@ -182,6 +182,15 @@ func (s *Store) GetUserByEmail(email string) (User, error) {
 	return user, err
 }
 
+func (s *Store) GetUserByID(id int64) (User, error) {
+	var user User
+	err := s.db.QueryRow(
+		`SELECT id, name, email, password FROM users WHERE id = ?`,
+		id,
+	).Scan(&user.ID, &user.Name, &user.Email, &user.Password)
+	return user, err
+}
+
 func (s *Store) CountProducts() (int, error) {
 	var total int
 	if err := s.db.QueryRow(`SELECT count(*) FROM products`).Scan(&total); err != nil {

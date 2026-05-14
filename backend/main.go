@@ -22,8 +22,8 @@ func main() {
 		log.Fatal(err)
 	}
 
-	sessions := session.NewStore()
-	handler := httpapi.NewHandler(appStore, sessions)
+	sessions := session.NewStore(cfg.JWTSecret, cfg.SessionTTL)
+	handler := httpapi.NewHandler(cfg, appStore, sessions)
 	router := httpapi.NewRouter(cfg, handler)
 
 	if err := router.Run(":" + cfg.Port); err != nil {

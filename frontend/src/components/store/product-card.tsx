@@ -15,7 +15,13 @@ export function ProductCard({ product, onAddToCart, onSelect }: ProductCardProps
   const Icon = categoryIcon(product.category);
 
   return (
-    <Card className="cursor-pointer transition hover:-translate-y-0.5 hover:shadow-md" onClick={() => onSelect(product)}>
+    <Card
+      className="cursor-pointer transition hover:-translate-y-0.5 hover:shadow-md"
+      onClick={() => onSelect(product)}
+      role="article"
+      aria-label={`${product.name} product card`}
+      data-testid={`product-card-${product.id}`}
+    >
       <CardContent className="space-y-4 p-5">
         <div className="rounded-2xl bg-slate-900 p-4 text-white">
           <div className="mb-8 flex items-center justify-between">
@@ -35,6 +41,8 @@ export function ProductCard({ product, onAddToCart, onSelect }: ProductCardProps
               event.stopPropagation();
               void onAddToCart(product.id);
             }}
+            aria-label={`Add ${product.name} to cart`}
+            data-testid={`add-to-cart-${product.id}`}
           >
             Add to cart
           </Button>

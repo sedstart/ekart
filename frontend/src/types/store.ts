@@ -8,8 +8,6 @@ export interface AuthUser {
 }
 
 export interface AuthState {
-  token: string;
-  refreshToken: string;
   user: AuthUser | null;
 }
 
@@ -78,8 +76,6 @@ export interface LoginFormState {
 }
 
 export interface AuthResponse {
-  token: string;
-  refreshToken: string;
   user: AuthUser;
 }
 

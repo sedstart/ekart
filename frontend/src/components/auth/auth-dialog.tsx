@@ -32,7 +32,7 @@ export function AuthDialog({
 }: AuthDialogProps) {
   return (
     <Dialog open={Boolean(authView)} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" data-testid="auth-dialog">
         <DialogHeader>
           <DialogTitle>{authView === "register" ? "Create your account" : "Sign in to eKart"}</DialogTitle>
           <DialogDescription>
@@ -43,7 +43,7 @@ export function AuthDialog({
         </DialogHeader>
 
         {authView === "register" ? (
-          <form className="grid gap-4" onSubmit={onRegisterSubmit}>
+          <form className="grid gap-4" onSubmit={onRegisterSubmit} aria-label="Create account form" data-testid="register-form">
             <div className="grid gap-2">
               <Label htmlFor="register-name">Full name</Label>
               <Input
@@ -73,11 +73,11 @@ export function AuthDialog({
                 placeholder="Create a password"
               />
             </div>
-            <Button type="submit" disabled={authLoading}>{authLoading ? "Creating..." : "Create account"}</Button>
-            <Button variant="ghost" type="button" onClick={() => setAuthView("login")}>Already have an account? Sign in</Button>
+            <Button type="submit" disabled={authLoading} data-testid="register-submit">{authLoading ? "Creating..." : "Create account"}</Button>
+            <Button variant="ghost" type="button" onClick={() => setAuthView("login")} data-testid="switch-to-login">Already have an account? Sign in</Button>
           </form>
         ) : (
-          <form className="grid gap-4" onSubmit={onLoginSubmit}>
+          <form className="grid gap-4" onSubmit={onLoginSubmit} aria-label="Sign in form" data-testid="login-form">
             <div className="grid gap-2">
               <Label htmlFor="login-email">Email</Label>
               <Input
@@ -98,8 +98,8 @@ export function AuthDialog({
                 placeholder="Enter your password"
               />
             </div>
-            <Button type="submit" disabled={authLoading}>{authLoading ? "Signing in..." : "Sign in"}</Button>
-            <Button variant="ghost" type="button" onClick={() => setAuthView("register")}>New here? Create account</Button>
+            <Button type="submit" disabled={authLoading} data-testid="login-submit">{authLoading ? "Signing in..." : "Sign in"}</Button>
+            <Button variant="ghost" type="button" onClick={() => setAuthView("register")} data-testid="switch-to-register">New here? Create account</Button>
           </form>
         )}
       </DialogContent>

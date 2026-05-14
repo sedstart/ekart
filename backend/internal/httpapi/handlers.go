@@ -4,14 +4,20 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
+	"golang.org/x/crypto/bcrypt"
 
+	"webinar-demo-backend/internal/config"
 	"webinar-demo-backend/internal/session"
 	storepkg "webinar-demo-backend/internal/store"
 )
 
+const sessionCookieName = "ekart_session"
+
 type Handler struct {
+	config   config.Config
 	store    *storepkg.Store
 	sessions *session.Store
 }
@@ -39,8 +45,9 @@ type supportPayload struct {
 	Message string `json:"message"`
 }
 
-func NewHandler(store *storepkg.Store, sessions *session.Store) *Handler {
+func NewHandler(cfg config.Config, store *storepkg.Store, sessions *session.Store) *Handler {
 	return &Handler{
+		config:   cfg,
 		store:    store,
 		sessions: sessions,
 	}
@@ -53,7 +60,13 @@ func (h *Handler) Register(c *gin.Context) {
 		return
 	}
 
-	user, err := h.store.CreateUser(payload.Name, payload.Email, payload.Password)
+	passwordHash, err := bcrypt.GenerateFromPassword([]byte(payload.Password), bcrypt.DefaultCost)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create user"})
+		return
+	}
+
+	user, err := h.store.CreateUser(payload.Name, payload.Email, string(passwordHash))
 	if err != nil {
 		if strings.Contains(err.Error(), "UNIQUE") {
 			c.JSON(http.StatusConflict, gin.H{"error": "user already exists"})
@@ -63,7 +76,11 @@ func (h *Handler) Register(c *gin.Context) {
 		return
 	}
 
-	h.issueTokens(c, user)
+	if err := h.issueSession(c, user); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create session"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"user": sanitizeUser(user)})
 }
 
 func (h *Handler) Login(c *gin.Context) {
@@ -74,31 +91,50 @@ func (h *Handler) Login(c *gin.Context) {
 	}
 
 	user, err := h.store.GetUserByEmail(payload.Email)
-	if err != nil || user.Password != payload.Password {
+	if err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid credentials"})
 		return
 	}
 
-	h.issueTokens(c, user)
+	if !passwordMatches(user.Password, payload.Password) {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid credentials"})
+		return
+	}
+
+	if err := h.issueSession(c, user); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create session"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"user": sanitizeUser(user)})
+}
+
+func (h *Handler) Logout(c *gin.Context) {
+	h.clearSessionCookie(c)
+	c.JSON(http.StatusOK, gin.H{"message": "signed out"})
 }
 
 func (h *Handler) Refresh(c *gin.Context) {
-	var body struct {
-		RefreshToken string `json:"refreshToken"`
-	}
-	if c.ShouldBindJSON(&body) != nil || body.RefreshToken == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "refreshToken is required"})
-		return
-	}
-
-	email := strings.TrimPrefix(body.RefreshToken, "refresh-")
-	user, err := h.store.GetUserByEmail(email)
+	user, err := h.currentUser(c)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid refresh token"})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid session"})
 		return
 	}
 
-	h.issueTokens(c, user)
+	if err := h.issueSession(c, user); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create session"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"user": sanitizeUser(user)})
+}
+
+func (h *Handler) Me(c *gin.Context) {
+	user, err := h.currentUser(c)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "not authenticated"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"user": sanitizeUser(user)})
 }
 
 func (h *Handler) ListProducts(c *gin.Context) {
@@ -232,10 +268,8 @@ func (h *Handler) CreateSupportRequest(c *gin.Context) {
 	}
 
 	var userID *int64
-	if authorization := c.GetHeader("Authorization"); authorization != "" {
-		if sessionUserID, ok := h.sessions.Get(authorization); ok {
-			userID = &sessionUserID
-		}
+	if currentUser, err := h.currentUser(c); err == nil {
+		userID = &currentUser.ID
 	}
 
 	request, err := h.store.CreateSupportRequest(userID, payload.Name, payload.Email, payload.Topic, payload.Message)
@@ -254,14 +288,59 @@ func (h *Handler) UploadProductImage(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Upload endpoint stubbed for webinar scenarios."})
 }
 
-func (h *Handler) issueTokens(c *gin.Context, user storepkg.User) {
-	token := "token-" + user.Email
-	refreshToken := "refresh-" + user.Email
-	h.sessions.Set(token, user.ID)
+func (h *Handler) issueSession(c *gin.Context, user storepkg.User) error {
+	token, err := h.sessions.Issue(user.ID, user.Email)
+	if err != nil {
+		return err
+	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"token":        token,
-		"refreshToken": refreshToken,
-		"user":         user,
-	})
+	h.setSessionCookie(c, token)
+	return nil
+}
+
+func (h *Handler) currentUser(c *gin.Context) (storepkg.User, error) {
+	token, err := c.Cookie(sessionCookieName)
+	if err != nil {
+		return storepkg.User{}, err
+	}
+
+	claims, err := h.sessions.Parse(token)
+	if err != nil {
+		return storepkg.User{}, err
+	}
+
+	userID, err := strconv.ParseInt(claims.Subject, 10, 64)
+	if err != nil {
+		return storepkg.User{}, err
+	}
+
+	user, err := h.store.GetUserByID(userID)
+	if err != nil {
+		return storepkg.User{}, err
+	}
+
+	return user, nil
+}
+
+func (h *Handler) setSessionCookie(c *gin.Context, token string) {
+	maxAge := int(h.config.SessionTTL / time.Second)
+	c.SetSameSite(http.SameSiteLaxMode)
+	c.SetCookie(sessionCookieName, token, maxAge, "/", h.config.CookieDomain, h.config.CookieSecure, true)
+}
+
+func (h *Handler) clearSessionCookie(c *gin.Context) {
+	c.SetSameSite(http.SameSiteLaxMode)
+	c.SetCookie(sessionCookieName, "", -1, "/", h.config.CookieDomain, h.config.CookieSecure, true)
+}
+
+func sanitizeUser(user storepkg.User) gin.H {
+	return gin.H{
+		"id":    user.ID,
+		"name":  user.Name,
+		"email": user.Email,
+	}
+}
+
+func passwordMatches(storedPassword, providedPassword string) bool {
+	return bcrypt.CompareHashAndPassword([]byte(storedPassword), []byte(providedPassword)) == nil
 }

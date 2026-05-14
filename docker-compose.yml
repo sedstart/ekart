@@ -7,6 +7,8 @@ services:
       PORT: "8080"
       DB_PATH: /data/ekart.db
       SEED_COUNT: "150"
+      JWT_SECRET: dev-only-change-this-secret
+      APP_ORIGIN: http://localhost:9090
     volumes:
       - backend_data:/data
     restart: unless-stopped
@@ -18,7 +20,7 @@ services:
     depends_on:
       - backend
     ports:
-      - "8080:80"
+      - "9090:80"
     restart: unless-stopped
 
 volumes:

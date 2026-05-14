@@ -13,22 +13,23 @@ interface CartPageProps {
 
 export function CartPage({ cart, onCheckout, onContinueShopping, onRemoveFromCart }: CartPageProps) {
   return (
-    <section className="grid gap-6 xl:grid-cols-[1.45fr_0.75fr]">
-      <Card>
+    <section className="grid gap-6 xl:grid-cols-[1.45fr_0.75fr]" aria-label="Shopping cart page" data-testid="cart-page">
+      <Card role="region" aria-labelledby="cart-heading">
         <CardHeader>
-          <CardTitle>Your cart</CardTitle>
+          <CardTitle id="cart-heading">Your cart</CardTitle>
           <CardDescription>Review your items before checkout.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {cart.items.length === 0 ? (
-            <div className="rounded-xl border border-dashed p-10 text-center">
+            <div className="rounded-xl border border-dashed p-10 text-center" role="status" data-testid="empty-cart-state">
               <p className="font-medium">Your cart is empty</p>
               <p className="mt-2 text-sm text-slate-500">Browse the catalog and add products to get started.</p>
-              <Button className="mt-4" onClick={onContinueShopping}>Continue shopping</Button>
+              <Button className="mt-4" onClick={onContinueShopping} data-testid="continue-shopping-empty-cart">Continue shopping</Button>
             </div>
           ) : (
-            cart.items.map((item) => (
-              <div key={item.productId} className="space-y-4 rounded-xl border p-4">
+            <div role="list" aria-label="Cart items list">
+              {cart.items.map((item) => (
+              <div key={item.productId} className="space-y-4 rounded-xl border p-4" role="listitem" data-testid={`cart-item-${item.productId}`}>
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="font-medium">{item.name}</p>
@@ -37,21 +38,22 @@ export function CartPage({ cart, onCheckout, onContinueShopping, onRemoveFromCar
                   </div>
                   <div className="text-right">
                     <p className="font-semibold">{currency(item.quantity * item.price)}</p>
-                    <Button variant="ghost" size="sm" className="mt-2" onClick={() => void onRemoveFromCart(item.productId)}>
+                    <Button variant="ghost" size="sm" className="mt-2" onClick={() => void onRemoveFromCart(item.productId)} aria-label={`Remove ${item.name} from cart`} data-testid={`remove-cart-item-${item.productId}`}>
                       Remove
                     </Button>
                   </div>
                 </div>
               </div>
-            ))
+            ))}
+            </div>
           )}
         </CardContent>
       </Card>
 
       <div className="grid gap-6">
-        <Card>
+        <Card role="region" aria-labelledby="order-summary-heading" data-testid="order-summary">
           <CardHeader>
-            <CardTitle>Order summary</CardTitle>
+            <CardTitle id="order-summary-heading">Order summary</CardTitle>
             <CardDescription>{cart.items.length} items ready for checkout.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -68,10 +70,10 @@ export function CartPage({ cart, onCheckout, onContinueShopping, onRemoveFromCar
               <span>Total</span>
               <span>{currency(cart.subtotal >= 150 ? cart.subtotal : cart.subtotal + (cart.items.length ? 12 : 0))}</span>
             </div>
-            <Button className="w-full" onClick={() => void onCheckout()} disabled={cart.items.length === 0}>
+            <Button className="w-full" onClick={() => void onCheckout()} disabled={cart.items.length === 0} data-testid="checkout-button">
               Checkout
             </Button>
-            <Button variant="outline" className="w-full" onClick={onContinueShopping}>
+            <Button variant="outline" className="w-full" onClick={onContinueShopping} data-testid="continue-shopping-button">
               Continue shopping
             </Button>
           </CardContent>

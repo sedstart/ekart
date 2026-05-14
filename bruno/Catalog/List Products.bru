@@ -1,0 +1,11 @@
+meta {
+  name: List Products
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/products?page=1&limit=8&search=&category=&brand=&sort=relevance
+  body: none
+  auth: none
+}

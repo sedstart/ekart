@@ -87,14 +87,17 @@ export function CatalogFilters({
   }, [isFilterOpen]);
 
   return (
-    <Card id="catalog">
+    <Card id="catalog" role="region" aria-labelledby="catalog-filters-heading" data-testid="catalog-filters">
       <CardHeader className="pb-4">
-        <CardTitle>Shop the catalog</CardTitle>
+        <CardTitle id="catalog-filters-heading">Shop the catalog</CardTitle>
         <CardDescription>Search with Enter, then refine results from the filter menu.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <form
           className="flex flex-col gap-3 md:flex-row"
+          role="search"
+          aria-label="Catalog search and filters"
+          data-testid="catalog-search-form"
           onSubmit={(event) => {
             event.preventDefault();
             setIsFilterOpen(false);
@@ -108,6 +111,8 @@ export function CatalogFilters({
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search for keyboards, monitors, audio..."
+              aria-label="Search products"
+              data-testid="catalog-search-input"
             />
           </div>
           <div className="flex gap-2">
@@ -118,14 +123,22 @@ export function CatalogFilters({
                 className="gap-2"
                 aria-expanded={isFilterOpen}
                 aria-haspopup="dialog"
+                aria-controls="catalog-filter-popover"
                 onClick={() => setIsFilterOpen((current) => !current)}
+                data-testid="catalog-filter-toggle"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 Filters
                 {activeFilterCount > 0 ? <Badge variant="secondary" className="rounded-full px-2 py-0 text-[11px]">{activeFilterCount}</Badge> : null}
               </Button>
               {isFilterOpen ? (
-                <div className="absolute right-0 top-12 z-30 w-[min(20rem,calc(100vw-2rem))] rounded-xl border bg-white p-4 shadow-xl">
+                <div
+                  id="catalog-filter-popover"
+                  role="dialog"
+                  aria-label="Catalog filter options"
+                  className="absolute right-0 top-12 z-30 w-[min(20rem,calc(100vw-2rem))] rounded-xl border bg-white p-4 shadow-xl"
+                  data-testid="catalog-filter-popover"
+                >
                   <div className="space-y-4">
                     <div className="space-y-2">
                       <p className="text-sm font-medium text-slate-900">Category</p>
@@ -201,6 +214,7 @@ export function CatalogFilters({
                           });
                           setIsFilterOpen(false);
                         }}
+                        data-testid="catalog-clear-all"
                       >
                         Clear all
                       </Button>
@@ -210,6 +224,7 @@ export function CatalogFilters({
                           setIsFilterOpen(false);
                           void onApply();
                         }}
+                        data-testid="catalog-apply-filters"
                       >
                         Apply filters
                       </Button>
@@ -218,7 +233,7 @@ export function CatalogFilters({
                 </div>
               ) : null}
             </div>
-            <Button type="submit">{loading ? "Loading..." : "Search"}</Button>
+            <Button type="submit" data-testid="catalog-search-submit">{loading ? "Loading..." : "Search"}</Button>
             <Button
               type="button"
               variant="outline"
@@ -232,12 +247,13 @@ export function CatalogFilters({
                 });
                 setIsFilterOpen(false);
               }}
+              data-testid="catalog-clear-button"
             >
               Clear
             </Button>
           </div>
         </form>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2" aria-live="polite" data-testid="catalog-status">
           <p className="text-sm text-slate-500">{status}</p>
           {category !== "all" ? <Badge variant="outline">{prettyCategory(category)}</Badge> : null}
           {brand !== "all" ? <Badge variant="outline">{brand}</Badge> : null}

@@ -89,18 +89,18 @@ export function ShopPage({
         status={status}
       />
 
-      <section className="grid gap-6">
+      <section className="grid gap-6" aria-label="Shop catalog content" data-testid="shop-page">
         <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-          <Card>
+          <Card role="region" aria-labelledby="featured-products-heading" data-testid="featured-products">
             <CardHeader className="flex flex-row items-center justify-between space-y-0">
               <div>
-                <CardTitle>Featured products</CardTitle>
+                <CardTitle id="featured-products-heading">Featured products</CardTitle>
                 <CardDescription>Discover standout picks for your setup.</CardDescription>
               </div>
               <Badge variant="outline">{products.length} of {totalProducts}</Badge>
             </CardHeader>
             <CardContent>
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-4 md:grid-cols-2" role="list" aria-label="Featured product list">
                 {products.slice(0, 4).map((product) => (
                   <ProductCard key={product.id} product={product} onAddToCart={onAddToCart} onSelect={setSelectedProduct} />
                 ))}
@@ -111,25 +111,25 @@ export function ShopPage({
           <ProductSpotlight product={selectedProduct} onAddToCart={onAddToCart} />
         </div>
 
-        <Card>
+        <Card role="region" aria-labelledby="more-to-explore-heading" data-testid="catalog-results">
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <div>
-              <CardTitle>More to explore</CardTitle>
+              <CardTitle id="more-to-explore-heading">More to explore</CardTitle>
               <CardDescription>Browse the rest of the catalog.</CardDescription>
             </div>
             <Badge variant="outline">{products.length} loaded</Badge>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" role="list" aria-label="More products list">
               {products.slice(4).map((product) => (
                 <ProductCard key={product.id} product={product} onAddToCart={onAddToCart} onSelect={setSelectedProduct} />
               ))}
             </div>
-            <div className="mt-6 flex flex-col items-center gap-3">
-              <div ref={loadMoreRef} className="h-2 w-full" />
-              {loadingMore ? <p className="text-sm text-slate-500">Loading more products...</p> : null}
+            <div className="mt-6 flex flex-col items-center gap-3" aria-live="polite">
+              <div ref={loadMoreRef} className="h-2 w-full" data-testid="catalog-load-more-sentinel" />
+              {loadingMore ? <p className="text-sm text-slate-500" data-testid="catalog-loading-more">Loading more products...</p> : null}
               {!hasMoreProducts && totalProducts > 8 ? (
-                <p className="text-sm text-slate-500">You&apos;ve reached the end of the catalog.</p>
+                <p className="text-sm text-slate-500" data-testid="catalog-end-of-results">You&apos;ve reached the end of the catalog.</p>
               ) : null}
             </div>
           </CardContent>

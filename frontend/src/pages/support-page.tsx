@@ -46,7 +46,7 @@ export function SupportPage({ auth }: SupportPageProps) {
     setSuccessMessage("");
 
     try {
-      const result = await api.createSupportRequest(form, auth.token || undefined);
+      const result = await api.createSupportRequest(form);
       setTicket(result.ticket);
       setSuccessMessage(`${result.message}. We’ll get back to you shortly.`);
       setForm({
@@ -63,10 +63,10 @@ export function SupportPage({ auth }: SupportPageProps) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
-      <Card>
+    <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]" aria-label="Support page" data-testid="support-page">
+      <Card role="region" aria-labelledby="support-info-heading">
         <CardHeader>
-          <CardTitle>Talk to support</CardTitle>
+          <CardTitle id="support-info-heading">Talk to support</CardTitle>
           <CardDescription>Reach our team for order updates, product questions, setup guidance, or shipping issues.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 text-sm text-slate-600">
@@ -79,7 +79,7 @@ export function SupportPage({ auth }: SupportPageProps) {
             <p className="mt-1">Mention your order number if it’s about shipping, or the product name if you need setup help.</p>
           </div>
           {ticket ? (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4" role="status" aria-live="polite" data-testid="support-ticket-success">
               <div className="flex items-center justify-between gap-3">
                 <p className="font-medium text-emerald-900">Ticket created</p>
                 <Badge className="bg-emerald-600 text-white hover:bg-emerald-600">{ticket.id}</Badge>
@@ -90,13 +90,13 @@ export function SupportPage({ auth }: SupportPageProps) {
         </CardContent>
       </Card>
 
-      <Card id="support">
+      <Card id="support" role="region" aria-labelledby="contact-support-heading">
         <CardHeader>
-          <CardTitle>Contact support</CardTitle>
+          <CardTitle id="contact-support-heading">Contact support</CardTitle>
           <CardDescription>Send us the details and we’ll follow up by email.</CardDescription>
         </CardHeader>
         <CardContent>
-          <form className="space-y-4" onSubmit={(event) => void handleSubmit(event)}>
+          <form className="space-y-4" onSubmit={(event) => void handleSubmit(event)} aria-label="Support request form" data-testid="support-form">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="support-name">Name</Label>
@@ -139,12 +139,12 @@ export function SupportPage({ auth }: SupportPageProps) {
               />
             </div>
 
-            {error ? <p className="text-sm text-red-600">{error}</p> : null}
-            {successMessage ? <p className="text-sm text-emerald-700">{successMessage}</p> : null}
+            {error ? <p className="text-sm text-red-600" role="alert" data-testid="support-form-error">{error}</p> : null}
+            {successMessage ? <p className="text-sm text-emerald-700" role="status" aria-live="polite" data-testid="support-form-success">{successMessage}</p> : null}
 
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm text-slate-500">Typical response time: within one business day.</p>
-              <Button type="submit">{loading ? "Sending..." : "Submit request"}</Button>
+              <Button type="submit" data-testid="support-submit">{loading ? "Sending..." : "Submit request"}</Button>
             </div>
           </form>
         </CardContent>

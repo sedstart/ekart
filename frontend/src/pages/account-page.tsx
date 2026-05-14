@@ -8,7 +8,7 @@ import type { AuthState, Cart, Order } from "../types/store";
 interface AccountPageProps {
   auth: AuthState;
   cart: Cart;
-  onLogout: () => void;
+  onLogout: () => void | Promise<void>;
   onOpenCart: () => void;
   onOpenOrders: () => void;
   orders: Order[];
@@ -16,10 +16,10 @@ interface AccountPageProps {
 
 export function AccountPage({ auth, cart, onLogout, onOpenCart, onOpenOrders, orders }: AccountPageProps) {
   return (
-    <section className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
-      <Card>
+    <section className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]" aria-label="Account page" data-testid="account-page">
+      <Card role="region" aria-labelledby="account-heading">
         <CardHeader>
-          <CardTitle>My account</CardTitle>
+          <CardTitle id="account-heading">My account</CardTitle>
           <CardDescription>Manage your profile and recent activity.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -35,23 +35,23 @@ export function AccountPage({ auth, cart, onLogout, onOpenCart, onOpenOrders, or
             <p className="text-sm text-slate-500">Saved cart items</p>
             <p className="font-medium">{cart.items.length}</p>
           </div>
-          <Button variant="outline" className="w-full" onClick={onOpenCart}>View cart</Button>
-          <Button variant="outline" className="w-full" onClick={onOpenOrders}>View orders</Button>
-          <Button className="w-full" onClick={onLogout}>Logout</Button>
+          <Button variant="outline" className="w-full" onClick={onOpenCart} data-testid="account-view-cart">View cart</Button>
+          <Button variant="outline" className="w-full" onClick={onOpenOrders} data-testid="account-view-orders">View orders</Button>
+          <Button className="w-full" onClick={onLogout} data-testid="account-logout">Logout</Button>
         </CardContent>
       </Card>
 
-      <Card>
+      <Card role="region" aria-labelledby="account-activity-heading">
         <CardHeader>
-          <CardTitle>Recent activity</CardTitle>
+          <CardTitle id="account-activity-heading">Recent activity</CardTitle>
           <CardDescription>Your latest orders and account activity.</CardDescription>
         </CardHeader>
         <CardContent>
-          <ScrollArea className="h-[28rem] pr-4">
-            <div className="space-y-3">
-              {orders.length === 0 ? <p className="text-sm text-slate-500">No orders yet.</p> : null}
+          <ScrollArea className="h-[28rem] pr-4" data-testid="account-activity-scroll">
+            <div className="space-y-3" role="list" aria-label="Account activity list">
+              {orders.length === 0 ? <p className="text-sm text-slate-500" role="status" data-testid="empty-account-activity">No orders yet.</p> : null}
               {orders.map((order) => (
-                <Card key={order.id}>
+                <Card key={order.id} role="listitem" data-testid={`account-order-${order.id}`}>
                   <CardContent className="space-y-2 p-4">
                     <div className="flex items-center justify-between gap-3">
                       <p className="font-medium">{order.id}</p>

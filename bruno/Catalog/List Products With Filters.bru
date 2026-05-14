@@ -1,0 +1,11 @@
+meta {
+  name: List Products With Filters
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/products?page=1&limit=8&search=keyboard&category=keyboards&brand=Keychron&minPrice=100&maxPrice=250&sort=price_asc
+  body: none
+  auth: none
+}

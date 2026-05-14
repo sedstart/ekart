@@ -10,17 +10,17 @@ interface OrdersPageProps {
 
 export function OrdersPage({ orders }: OrdersPageProps) {
   return (
-    <Card id="orders">
+    <Card id="orders" role="region" aria-labelledby="orders-heading" data-testid="orders-page">
       <CardHeader>
-        <CardTitle>Recent orders</CardTitle>
+        <CardTitle id="orders-heading">Recent orders</CardTitle>
         <CardDescription>Your latest purchases.</CardDescription>
       </CardHeader>
       <CardContent>
-        <ScrollArea className="h-[32rem] pr-4">
-          <div className="space-y-3">
-            {orders.length === 0 ? <p className="text-sm text-slate-500">No orders yet.</p> : null}
+        <ScrollArea className="h-[32rem] pr-4" data-testid="orders-scroll-area">
+          <div className="space-y-3" role="list" aria-label="Orders list">
+            {orders.length === 0 ? <p className="text-sm text-slate-500" role="status" data-testid="empty-orders-state">No orders yet.</p> : null}
             {orders.map((order) => (
-              <Card key={order.id}>
+              <Card key={order.id} role="listitem" data-testid={`order-card-${order.id}`}>
                 <CardContent className="space-y-2 p-4">
                   <div className="flex items-center justify-between gap-3">
                     <p className="font-medium">{order.id}</p>

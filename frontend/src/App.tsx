@@ -1,4 +1,5 @@
 import { AuthDialog } from "./components/auth/auth-dialog";
+import { JotaiDevtools } from "./components/devtools/jotai-devtools";
 import { Navbar } from "./components/layout/navbar";
 import { TopStrip } from "./components/layout/top-strip";
 import { useStorefront } from "./hooks/use-storefront";
@@ -12,7 +13,7 @@ export default function App() {
   const storefront = useStorefront();
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-950">
+    <div className="min-h-screen bg-slate-50 text-slate-950" data-testid="app-shell">
       <TopStrip />
 
       <Navbar
@@ -41,7 +42,13 @@ export default function App() {
         setRegisterForm={storefront.setRegisterForm}
       />
 
-      <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6">
+      <main
+        id="main-content"
+        role="main"
+        aria-label="eKart main content"
+        className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6"
+        data-testid="main-content"
+      >
         {storefront.currentPage === "shop" ? (
           <ShopPage
             applyCatalogFilters={storefront.applyCatalogFilters}
@@ -94,6 +101,8 @@ export default function App() {
           />
         ) : null}
       </main>
+
+      <JotaiDevtools />
     </div>
   );
 }

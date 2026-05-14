@@ -12,10 +12,10 @@ interface ProductSpotlightProps {
 
 export function ProductSpotlight({ product, onAddToCart }: ProductSpotlightProps) {
   return (
-    <Card>
+    <Card role="region" aria-labelledby="product-spotlight-heading" data-testid="product-spotlight">
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
         <div>
-          <CardTitle>Product spotlight</CardTitle>
+          <CardTitle id="product-spotlight-heading">Product spotlight</CardTitle>
           <CardDescription>{product ? "A closer look at the current product" : "Choose an item to view details"}</CardDescription>
         </div>
         {product ? <Badge variant="outline">{product.rating}/5</Badge> : null}
@@ -44,7 +44,7 @@ export function ProductSpotlight({ product, onAddToCart }: ProductSpotlightProps
                 <li>Inventory: {product.inventory}</li>
                 <li>Customer rating: {product.rating}/5</li>
               </ul>
-              <Button onClick={() => onAddToCart(product.id)}>Add to cart</Button>
+              <Button onClick={() => onAddToCart(product.id)} aria-label={`Add ${product.name} to cart`} data-testid="spotlight-add-to-cart">Add to cart</Button>
             </div>
           </div>
         ) : (

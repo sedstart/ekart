@@ -10,14 +10,16 @@ import (
 
 func NewRouter(cfg config.Config, handler *Handler) *gin.Engine {
 	router := gin.Default()
-	router.Use(Cors())
+	router.Use(Cors(cfg.AppOrigin))
 
 	api := router.Group("/api")
 	{
 		auth := api.Group("/auth")
 		auth.POST("/register", handler.Register)
 		auth.POST("/login", handler.Login)
+		auth.POST("/logout", handler.Logout)
 		auth.POST("/refresh", handler.Refresh)
+		auth.GET("/me", handler.Me)
 
 		api.GET("/products", handler.ListProducts)
 		api.GET("/products/:id", handler.GetProduct)

@@ -1,0 +1,22 @@
+meta {
+  name: Remove From Cart
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/cart/remove
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "productId": {{productId}},
+    "quantity": 1
+  }
+}
