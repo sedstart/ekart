@@ -1,4 +1,4 @@
-export const BASE_URL = __ENV.BASE_URL || "http://34.226.192.62:9090";
+export const BASE_URL = __ENV.BASE_URL || "http://localhost:9090";
 export const PAGE_LIMIT = Number(__ENV.PAGE_LIMIT || 9);
 export const THINK_TIME_MIN = Number(__ENV.THINK_TIME_MIN || 1);
 export const THINK_TIME_MAX = Number(__ENV.THINK_TIME_MAX || 3);
