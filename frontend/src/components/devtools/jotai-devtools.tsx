@@ -8,6 +8,7 @@ import {
   brandAtom,
   cartAtom,
   categoryAtom,
+  currentProductAtom,
   currentPageAtom,
   hasMoreProductsAtom,
   loadingAtom,
@@ -34,6 +35,7 @@ export function JotaiDevtools() {
     cart: useAtomValue(cartAtom),
     orders: useAtomValue(ordersAtom),
     products: useAtomValue(productsAtom),
+    currentProduct: useAtomValue(currentProductAtom),
     filters: {
       search: useAtomValue(searchAtom),
       category: useAtomValue(categoryAtom),

@@ -6,6 +6,7 @@ import { useStorefront } from "./hooks/use-storefront";
 import { AccountPage } from "./pages/account-page";
 import { CartPage } from "./pages/cart-page";
 import { OrdersPage } from "./pages/orders-page";
+import { ProductPage } from "./pages/product-page";
 import { ShopPage } from "./pages/shop-page";
 import { SupportPage } from "./pages/support-page";
 
@@ -60,6 +61,7 @@ export default function App() {
             loading={storefront.loading}
             loadingMore={storefront.loadingMore}
             onAddToCart={storefront.handleAddToCart}
+            onOpenProduct={storefront.openProductPage}
             priceRange={storefront.priceRange}
             products={storefront.products}
             search={storefront.search}
@@ -71,6 +73,14 @@ export default function App() {
             sort={storefront.sort}
             status={storefront.status}
             totalProducts={storefront.totalProducts}
+          />
+        ) : null}
+
+        {storefront.currentPage === "product" ? (
+          <ProductPage
+            onAddToCart={storefront.handleAddToCart}
+            onBackToShop={() => storefront.setCurrentPage("shop")}
+            product={storefront.currentProduct}
           />
         ) : null}
 

@@ -1,4 +1,4 @@
-export type PageName = "shop" | "cart" | "orders" | "support" | "account";
+export type PageName = "shop" | "product" | "cart" | "orders" | "support" | "account";
 export type AuthView = "" | "login" | "register";
 
 export interface AuthUser {

@@ -22,6 +22,7 @@ interface ShopPageProps {
   loading: boolean;
   loadingMore: boolean;
   onAddToCart: (productId: number) => Promise<void>;
+  onOpenProduct: (product: Product) => void;
   priceRange: PriceRange;
   products: Product[];
   search: string;
@@ -45,6 +46,7 @@ export function ShopPage({
   loading,
   loadingMore,
   onAddToCart,
+  onOpenProduct,
   priceRange,
   products,
   search,
@@ -92,7 +94,7 @@ export function ShopPage({
           <CardContent>
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" role="list" aria-label="More products list">
               {products.map((product) => (
-                <ProductCard key={product.id} product={product} onAddToCart={onAddToCart} />
+                <ProductCard key={product.id} product={product} onAddToCart={onAddToCart} onOpenProduct={onOpenProduct} />
               ))}
             </div>
             <div className="mt-6 flex flex-col items-center gap-3" aria-live="polite">

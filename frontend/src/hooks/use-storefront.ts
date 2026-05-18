@@ -9,6 +9,7 @@ import {
   brandAtom,
   cartAtom,
   categoryAtom,
+  currentProductAtom,
   currentPageAtom,
   hasMoreProductsAtom,
   loadingAtom,
@@ -41,6 +42,7 @@ export function useStorefront() {
   const [currentPage, setCurrentPage] = useAtom(currentPageAtom);
   const [auth, setAuth] = useAtom(authAtom);
   const [products, setProducts] = useAtom(productsAtom);
+  const [currentProduct, setCurrentProduct] = useAtom(currentProductAtom);
   const [cart, setCart] = useAtom(cartAtom);
   const [orders, setOrders] = useAtom(ordersAtom);
   const [category, setCategory] = useAtom(categoryAtom);
@@ -306,6 +308,18 @@ export function useStorefront() {
     }
   }
 
+  async function openProductPage(product: { id: number; name: string; category: string; description: string; price: number; inventory: number; rating: number }): Promise<void> {
+    setCurrentProduct(product);
+    setCurrentPage("product");
+
+    try {
+      const fullProduct = await api.getProduct(product.id);
+      setCurrentProduct(fullProduct);
+    } catch (error) {
+      setStatus((error as Error).message);
+    }
+  }
+
   function openCartPage(): void {
     setCurrentPage("cart");
   }
@@ -338,6 +352,7 @@ export function useStorefront() {
     brand,
     category,
     currentPage,
+    currentProduct,
     hasMoreProducts,
     loadMoreRef,
     loading,
@@ -368,6 +383,7 @@ export function useStorefront() {
     handleLogout,
     handleRegister,
     handleRemoveFromCart,
+    openProductPage,
     openAccountPage,
     openCartPage
   };
