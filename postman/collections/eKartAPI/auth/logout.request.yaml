@@ -1,0 +1,5 @@
+$kind: http-request
+name: Logout
+method: POST
+url: '{{baseUrl}}/api/auth/logout'
+description: Clears the ekart_session cookie.

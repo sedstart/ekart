@@ -1,0 +1,12 @@
+$kind: collection
+name: eKart API
+description: 'Postman collection for the eKart storefront API. Authenticated requests rely on Postman''s cookie jar after running Register or Login.'
+variables:
+  - key: baseUrl
+    value: 'http://localhost:9090'
+  - key: productId
+    value: '1'
+  - key: userEmail
+    value: 'alex@example.com'
+  - key: userPassword
+    value: 'Password@123'

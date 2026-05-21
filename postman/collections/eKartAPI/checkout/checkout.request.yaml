@@ -1,0 +1,15 @@
+$kind: http-request
+name: Checkout
+method: POST
+url: '{{baseUrl}}/api/checkout'
+description: Requires the session cookie and at least one item in the cart.
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "shippingAddress": "123 Market Street",
+      "paymentMethod": "card"
+    }

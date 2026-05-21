@@ -1,0 +1,5 @@
+$kind: http-request
+name: Current Session
+method: GET
+url: '{{baseUrl}}/api/auth/me'
+description: Returns the current authenticated user from the session cookie.

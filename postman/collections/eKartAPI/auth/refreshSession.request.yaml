@@ -1,0 +1,5 @@
+$kind: http-request
+name: Refresh Session
+method: POST
+url: '{{baseUrl}}/api/auth/refresh'
+description: Reissues the session cookie for the currently authenticated user.

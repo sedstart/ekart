@@ -1,0 +1,17 @@
+$kind: http-request
+name: Create Support Request
+method: POST
+url: '{{baseUrl}}/api/support'
+description: 'Works with or without authentication. If a valid session cookie is present, the request is associated with the logged-in user.'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Alex Carter",
+      "email": "alex@example.com",
+      "topic": "Order update",
+      "message": "Can you share the current shipping status for my recent order?"
+    }

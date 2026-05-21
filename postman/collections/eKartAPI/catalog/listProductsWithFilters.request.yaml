@@ -1,0 +1,21 @@
+$kind: http-request
+name: List Products With Filters
+method: GET
+url: '{{baseUrl}}/api/products'
+queryParams:
+  - key: page
+    value: '1'
+  - key: limit
+    value: '8'
+  - key: search
+    value: keyboard
+  - key: category
+    value: keyboards
+  - key: brand
+    value: Keychron
+  - key: minPrice
+    value: '100'
+  - key: maxPrice
+    value: '250'
+  - key: sort
+    value: price_asc

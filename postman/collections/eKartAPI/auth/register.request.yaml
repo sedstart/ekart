@@ -1,0 +1,16 @@
+$kind: http-request
+name: Register
+method: POST
+url: '{{baseUrl}}/api/auth/register'
+description: Creates a new user and sets the ekart_session cookie.
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Alex Carter",
+      "email": "alex@example.com",
+      "password": "Password@123"
+    }

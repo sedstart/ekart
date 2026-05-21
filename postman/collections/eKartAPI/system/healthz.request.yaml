@@ -1,0 +1,4 @@
+$kind: http-request
+name: Healthz
+method: GET
+url: '{{baseUrl}}/healthz'

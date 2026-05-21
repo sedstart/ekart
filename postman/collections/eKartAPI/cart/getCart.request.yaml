@@ -1,0 +1,5 @@
+$kind: http-request
+name: Get Cart
+method: GET
+url: '{{baseUrl}}/api/cart'
+description: Requires the session cookie from Login or Register.

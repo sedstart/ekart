@@ -1,0 +1,11 @@
+$kind: http-request
+name: Upload Product Image Stub
+method: POST
+url: '{{baseUrl}}/api/upload/product-image'
+description: Current backend behavior is a stubbed 200 OK response for webinar scenarios.
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: '{}'
